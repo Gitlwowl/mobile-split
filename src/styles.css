@@ -1,0 +1,848 @@
+/* MobileSplit — デジタル庁デザインシステム(DADS)の配色・余白・タッチ領域を参考にした最小限のスタイル */
+:root {
+  --c-primary: #0017c1;
+  --c-primary-active: #00118f;
+  --c-primary-bg: #e8f1fe;
+  --c-text: #1a1a1c;
+  --c-text-sub: #4d4d50;
+  --c-border: #767679;
+  --c-divider: #d8d8db;
+  --c-bg: #ffffff;
+  --c-bg-sub: #f4f4f6;
+  --c-bg-viewer: #e6e6ea;
+  --c-error: #ce0000;
+  --c-error-bg: #fdeeee;
+  --c-success: #197a4b;
+  --c-success-bg: #e6f5ec;
+  --c-warn: #7a5600;
+  --c-warn-bg: #fff4d1;
+  --c-focus: #0877d7;
+  --radius: 8px;
+  --toolbar-h: 46px;
+  --font: -apple-system, BlinkMacSystemFont, 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP',
+    'Yu Gothic UI', Meiryo, system-ui, sans-serif;
+  color-scheme: light;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+  background: var(--c-bg);
+  color: var(--c-text);
+  font-family: var(--font);
+  font-size: 16px;
+  line-height: 1.5;
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+#root {
+  height: 100%;
+}
+
+button,
+select,
+input,
+textarea {
+  font-family: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid var(--c-focus);
+  outline-offset: 1px;
+}
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---------- アプリ全体（visualViewport に追従） ---------- */
+.app {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: var(--app-top, 0px);
+  height: var(--app-h, 100vh);
+  display: flex;
+  flex-direction: column;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  background: var(--c-bg);
+}
+
+.kb-open .app {
+  padding-bottom: 0;
+}
+
+/* キーボード表示中はヘッダーを隠して資料と原稿の領域を確保 */
+.kb-open .app-header {
+  display: none;
+}
+
+.app-header {
+  flex-shrink: 0;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 8px;
+  border-bottom: 1px solid var(--c-divider);
+  background: var(--c-bg);
+}
+
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+/* ---------- 分割 ---------- */
+.split {
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  display: flex;
+}
+
+.split-col {
+  flex-direction: column;
+}
+
+.split-row {
+  flex-direction: row;
+}
+
+.split-cell {
+  flex-basis: 0;
+  flex-shrink: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  overflow: hidden;
+}
+
+.split-cell[hidden] {
+  display: none;
+}
+
+.divider {
+  position: relative;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--c-bg-sub);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  z-index: 2;
+}
+
+.split-col .divider {
+  height: 18px;
+  cursor: row-resize;
+  border-top: 1px solid var(--c-divider);
+  border-bottom: 1px solid var(--c-divider);
+}
+
+.split-row .divider {
+  width: 18px;
+  cursor: col-resize;
+  border-left: 1px solid var(--c-divider);
+  border-right: 1px solid var(--c-divider);
+}
+
+/* つかみやすいよう、見た目より広いタッチ領域（上側・左側の資料側へ広げる） */
+.divider::before {
+  content: '';
+  position: absolute;
+}
+
+.split-col .divider::before {
+  left: 0;
+  right: 0;
+  top: -14px;
+  bottom: -2px;
+}
+
+.split-row .divider::before {
+  top: 0;
+  bottom: 0;
+  left: -14px;
+  right: -2px;
+}
+
+.divider-grip {
+  display: block;
+  border-radius: 3px;
+  background: var(--c-border);
+}
+
+.split-col .divider-grip {
+  width: 48px;
+  height: 5px;
+}
+
+.split-row .divider-grip {
+  width: 5px;
+  height: 48px;
+}
+
+.divider.is-dragging,
+.divider:active {
+  background: var(--c-primary-bg);
+}
+
+.divider.is-dragging .divider-grip {
+  background: var(--c-primary);
+}
+
+/* ---------- 各領域 ---------- */
+.pane {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.pane-toolbar {
+  flex-shrink: 0;
+  height: var(--toolbar-h);
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 0 4px;
+  background: var(--c-bg);
+  border-bottom: 1px solid var(--c-divider);
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+}
+
+.pane-toolbar::-webkit-scrollbar {
+  display: none;
+}
+
+.pane-controls {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  min-width: max-content;
+}
+
+.pane-body {
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  position: relative;
+  display: flex;
+}
+
+.viewer-scroll {
+  flex: 1;
+  min-width: 0;
+  overflow: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  background: var(--c-bg-viewer);
+  padding: 8px;
+  display: block;
+}
+
+.pdf-page,
+.img-page {
+  margin: 0 auto;
+  background: #fff;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.15);
+  position: relative;
+  transform-origin: 0 0;
+}
+
+.pdf-holder {
+  width: 100%;
+  height: 100%;
+}
+
+.pdf-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.img-page img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.loading {
+  text-align: center;
+  color: var(--c-text-sub);
+  margin: 16px 0;
+}
+
+.inline-error {
+  margin: 0 0 8px;
+  font-size: 14px;
+}
+
+.draft-text {
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  padding: 12px 14px;
+  resize: none;
+  font-size: 17px;
+  line-height: 1.75;
+  color: var(--c-text);
+  background: var(--c-bg);
+  -webkit-appearance: none;
+  appearance: none;
+  overscroll-behavior: contain;
+}
+
+.draft-text:focus {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--c-focus);
+}
+
+/* ---------- ボタン ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 12px;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--c-primary);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+  flex-shrink: 0;
+}
+
+.btn:active:not(:disabled) {
+  background: var(--c-primary-bg);
+}
+
+.btn:disabled {
+  color: #b4b4b7;
+  cursor: default;
+}
+
+.btn-icon {
+  padding: 0;
+  width: 44px;
+}
+
+.btn-primary {
+  background: var(--c-primary);
+  color: #fff;
+}
+
+.btn-primary:active:not(:disabled) {
+  background: var(--c-primary-active);
+}
+
+.btn-secondary {
+  background: #fff;
+  color: var(--c-primary);
+  border-color: var(--c-primary);
+}
+
+.btn-block {
+  display: flex;
+  width: 100%;
+  min-height: 48px;
+  white-space: normal;
+  text-align: center;
+}
+
+.btn-small {
+  min-height: 36px;
+  padding: 0 10px;
+  font-size: 14px;
+}
+
+.btn-menu {
+  color: var(--c-text);
+  border-color: var(--c-border);
+  background: #fff;
+  min-height: 38px;
+  padding: 0 6px 0 10px;
+  font-size: 15px;
+  gap: 2px;
+}
+
+.btn-full {
+  font-size: 13px;
+  padding: 0 6px;
+  min-width: 52px;
+}
+
+.btn-copy {
+  min-height: 38px;
+  padding: 0 12px;
+  font-size: 15px;
+}
+
+.btn-danger-text {
+  color: var(--c-error);
+}
+
+.btn-danger-text:active:not(:disabled) {
+  background: var(--c-error-bg);
+}
+
+.btn-danger-outline {
+  color: var(--c-error);
+  border-color: var(--c-error);
+  background: #fff;
+}
+
+.page-select select {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 38px;
+  min-width: 72px;
+  padding: 0 8px;
+  border: 1px solid var(--c-border);
+  border-radius: var(--radius);
+  background: #fff;
+  color: var(--c-text);
+  font-size: 16px; /* 16px 未満だと iOS がフォーカス時に拡大する */
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  text-align-last: center;
+}
+
+.save-status {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  margin-left: 8px;
+  font-size: 12px;
+  line-height: 1.3;
+  color: var(--c-text-sub);
+  white-space: nowrap;
+}
+
+.save-status .chars {
+  font-variant-numeric: tabular-nums;
+  color: var(--c-text);
+  font-weight: 600;
+}
+
+.status-error {
+  color: var(--c-error);
+}
+
+/* ---------- セグメント ---------- */
+.segmented {
+  display: inline-flex;
+  border: 1px solid var(--c-primary);
+  border-radius: var(--radius);
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.seg-btn {
+  min-height: 38px;
+  min-width: 44px;
+  padding: 0 14px;
+  border: 0;
+  background: #fff;
+  color: var(--c-primary);
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.seg-btn + .seg-btn {
+  border-left: 1px solid var(--c-primary);
+}
+
+.seg-btn.is-active {
+  background: var(--c-primary);
+  color: #fff;
+}
+
+/* ---------- 状態表示 ---------- */
+.status-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 38px;
+  padding: 0 12px;
+  border-radius: 19px;
+  border: 1px solid currentColor;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  touch-action: manipulation;
+}
+
+.status-chip .dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.chip-ready {
+  color: var(--c-success);
+  background: var(--c-success-bg);
+}
+
+.chip-checking {
+  color: var(--c-warn);
+  background: var(--c-warn-bg);
+}
+
+.chip-error {
+  color: var(--c-error);
+  background: var(--c-error-bg);
+}
+
+.chip-unsupported {
+  color: var(--c-text-sub);
+  background: var(--c-bg-sub);
+}
+
+.offline-tag {
+  margin-left: 2px;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: var(--c-text);
+  color: #fff;
+  font-size: 11px;
+}
+
+.state-text.state-ready {
+  color: var(--c-success);
+}
+.state-text.state-checking {
+  color: var(--c-warn);
+}
+.state-text.state-error {
+  color: var(--c-error);
+}
+
+/* ---------- シート（メニュー） ---------- */
+.sheet-backdrop {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: var(--app-top, 0px);
+  height: var(--app-h, 100vh);
+  z-index: 100;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.45);
+}
+
+.sheet {
+  width: 100%;
+  max-width: 560px;
+  max-height: calc(100% - env(safe-area-inset-top) - 16px);
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+  border-radius: 16px 16px 0 0;
+  padding-bottom: env(safe-area-inset-bottom);
+  outline: none;
+}
+
+.sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 4px 4px 16px;
+  border-bottom: 1px solid var(--c-divider);
+}
+
+.sheet-title {
+  margin: 0;
+  font-size: 17px;
+}
+
+.sheet-body {
+  overflow: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.kind-switch {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+
+.kind-switch legend {
+  padding: 0;
+  margin-bottom: 6px;
+  font-size: 14px;
+  color: var(--c-text-sub);
+}
+
+.kind-switch .segmented {
+  display: flex;
+}
+
+.kind-switch .seg-btn {
+  flex: 1;
+  min-height: 44px;
+}
+
+.menu-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.menu-label {
+  width: 100%;
+  font-size: 14px;
+  color: var(--c-text-sub);
+}
+
+.menu-heading {
+  margin: 8px 0 0;
+  font-size: 15px;
+}
+
+.menu-note {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--c-text-sub);
+}
+
+.file-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--c-divider);
+}
+
+.file-list li {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  border-bottom: 1px solid var(--c-divider);
+}
+
+.file-list li.is-current {
+  background: var(--c-primary-bg);
+}
+
+.file-open {
+  flex: 1;
+  min-width: 0;
+  min-height: 52px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 6px 8px;
+  border: 0;
+  background: transparent;
+  color: var(--c-text);
+  text-align: left;
+  cursor: pointer;
+}
+
+.file-name {
+  font-size: 15px;
+  font-weight: 600;
+  word-break: break-all;
+}
+
+.file-size {
+  font-size: 13px;
+  color: var(--c-text-sub);
+}
+
+.status-list {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.status-list > div {
+  display: grid;
+  grid-template-columns: 6.5em 1fr;
+  gap: 8px;
+  font-size: 15px;
+}
+
+.status-list dt {
+  font-weight: 700;
+  color: var(--c-text-sub);
+}
+
+.status-list dd {
+  margin: 0;
+}
+
+.howto {
+  margin: 0;
+  padding-left: 1.4em;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.manual-copy {
+  width: 100%;
+  min-height: 40vh;
+  padding: 10px;
+  border: 1px solid var(--c-border);
+  border-radius: var(--radius);
+  font-size: 16px;
+  line-height: 1.7;
+  resize: none;
+}
+
+/* ---------- 空状態・エラー ---------- */
+.empty {
+  max-width: 340px;
+  margin: 16px auto;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  text-align: center;
+  font-size: 15px;
+  color: var(--c-text-sub);
+  background: #fff;
+  border-radius: var(--radius);
+}
+
+.empty p {
+  margin: 0;
+}
+
+.empty .empty-title {
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--c-text);
+}
+
+.error-text {
+  color: var(--c-error);
+}
+
+.crash {
+  flex: 1;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: flex-start;
+}
+
+.crash-title {
+  margin: 0;
+  font-weight: 700;
+}
+
+/* ---------- 通知 ---------- */
+.toast-area {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: calc(var(--app-top, 0px) + env(safe-area-inset-top) + 56px);
+  z-index: 200;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.toast {
+  pointer-events: auto;
+  max-width: calc(100% - 32px);
+  padding: 12px 16px;
+  border-radius: var(--radius);
+  background: var(--c-text);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.5;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+}
+
+.toast-success {
+  background: var(--c-success);
+}
+
+.toast-error {
+  background: var(--c-error);
+}
+
+/* 狭い画面ではヘッダーの余白を詰める */
+@media (max-width: 360px) {
+  .seg-btn {
+    padding: 0 10px;
+  }
+  .status-chip {
+    padding: 0 8px;
+  }
+}
+
+/* キーボード表示中は各領域のツールバーを少し低くして表示領域を確保 */
+.kb-open .pane-toolbar {
+  --toolbar-h: 42px;
+}
+
+.kb-open .split-col .divider {
+  height: 14px;
+}
